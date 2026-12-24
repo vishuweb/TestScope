@@ -1,0 +1,9 @@
+.git
+**/target
+**/.testscope
+**/__pycache__
+.venv
+.*_cache
+**/.env*
+**/*.local.ps1
+**/*.db

@@ -1,0 +1,51 @@
+# Secrets and settings of one computer
+.env
+.env.*
+!.env.example
+*.local.ps1
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets.*
+.netrc
+.pypirc
+settings-security.xml
+
+# Recorded maps, run history and other local databases
+.testscope/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Java and Maven
+target/
+*.class
+hs_err_pid*.log
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

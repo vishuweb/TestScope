@@ -1,0 +1,56 @@
+# Example for a Java project that USES TestScope. Copy it to .github/workflows/ in that project.
+#
+# - The main branch runs all tests, records a new map and saves it.
+# - Pull requests only read the map. Never let them write it: a forged map could hide tests.
+# - Replace the version tags of the actions with full commit ids.
+# - Keep "pull_request". "pull_request_target" would run a stranger's code with your secrets.
+name: Selected tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # only for readable reports; the selection works without history
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Not on PyPI. Install a fixed commit from the repository you trust, never just a name.
+      - run: pip install "testscope @ git+https://github.com/OWNER/TestScope@COMMIT"
+
+      - name: Restore the newest map from main
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .testscope/map.db
+          key: testscope-map-none
+          restore-keys: testscope-map-
+      - name: Run the selected tests (all of them if there is any doubt)
+        if: github.event_name == 'pull_request'
+        run: testscope run
+
+      - name: Run everything and record a new map
+        if: github.event_name == 'push'
+        run: |
+          testscope run --all
+          testscope record
+      - name: Save the map
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .testscope/map.db
+          key: testscope-map-${{ github.sha }}
