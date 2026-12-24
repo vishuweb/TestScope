@@ -2,7 +2,7 @@
 #
 # - The main branch runs all tests, records a new map and saves it.
 # - Pull requests only read the map. Never let them write it: a forged map could hide tests.
-# - Replace the version tags of the actions with full commit ids.
+# - The actions use fixed commit ids, because a version tag could be moved to other code.
 # - Keep "pull_request". "pull_request_target" would run a stranger's code with your secrets.
 name: Selected tests
 
@@ -18,23 +18,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # only for readable reports; the selection works without history
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       # Not on PyPI. Install a fixed commit from the repository you trust, never just a name.
-      - run: pip install "testscope @ git+https://github.com/OWNER/TestScope@COMMIT"
+      - run: pip install "testscope @ git+https://github.com/vishuweb/TestScope@COMMIT"
 
       - name: Restore the newest map from main
         if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .testscope/map.db
           key: testscope-map-none
@@ -50,7 +50,7 @@ jobs:
           testscope record
       - name: Save the map
         if: github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .testscope/map.db
           key: testscope-map-${{ github.sha }}
